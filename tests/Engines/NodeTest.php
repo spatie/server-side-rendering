@@ -29,6 +29,22 @@ class NodeTest extends TestCase
     }
 
     /** @test */
+    public function it_can_run_a_script_from_a_temp_path_with_a_space()
+    {
+        $tempPath = sys_get_temp_dir().'/ssr temp '.uniqid();
+
+        mkdir($tempPath);
+
+        try {
+            $engine = new Node($this->nodePath, $tempPath);
+
+            $this->assertEquals('Hello, world!', $engine->run("console.log('Hello, world!')"));
+        } finally {
+            rmdir($tempPath);
+        }
+    }
+
+    /** @test */
     public function it_throws_an_engine_error_when_a_script_is_invalid()
     {
         $engine = new Node($this->nodePath, $this->tempPath);

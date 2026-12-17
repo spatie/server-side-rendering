@@ -28,7 +28,9 @@ class Node implements Engine
         file_put_contents($tempFilePath, $script);
 
         // Version 4.2 introduced fromShellCommandline
-        $command = "{$this->nodePath} {$tempFilePath}";
+        // The node path is left as is, since it may carry arguments, but the file path is quoted
+        // so that a temp directory with spaces in it still reaches node as one argument.
+        $command = $this->nodePath.' '.escapeshellarg($tempFilePath);
         if (method_exists(Process::class, 'fromShellCommandline')) {
             $process = Process::fromShellCommandline($command);
         } else {
