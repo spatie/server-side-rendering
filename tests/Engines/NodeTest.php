@@ -28,10 +28,13 @@ class NodeTest extends TestCase
         $this->assertEquals('Hello, world!', $result);
     }
 
-    /** @test */
-    public function it_can_run_a_script_from_a_temp_path_with_a_space()
+    /**
+     * @test
+     * @dataProvider tempDirectoryNames
+     */
+    public function it_can_run_a_script_from_a_temp_path_with_shell_characters(string $directoryName)
     {
-        $tempPath = sys_get_temp_dir().'/ssr temp '.uniqid();
+        $tempPath = sys_get_temp_dir().'/'.$directoryName.' '.uniqid();
 
         mkdir($tempPath);
 
@@ -42,6 +45,24 @@ class NodeTest extends TestCase
         } finally {
             rmdir($tempPath);
         }
+    }
+
+    public function tempDirectoryNames(): array
+    {
+        return [
+            'spaces' => ['ssr temp'],
+            'single quote' => ["ssr'temp"],
+            'shell expansion' => ['ssr $HOME `whoami` $(whoami)'],
+            'shell operators' => ['ssr; echo unexpected & (temp)'],
+        ];
+    }
+
+    /** @test */
+    public function it_preserves_node_command_line_arguments()
+    {
+        $engine = new Node($this->nodePath.' --no-warnings', $this->tempPath);
+
+        $this->assertEquals('["--no-warnings"]', $engine->run('console.log(JSON.stringify(process.execArgv))'));
     }
 
     /** @test */
