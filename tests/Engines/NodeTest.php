@@ -38,11 +38,15 @@ class NodeTest extends TestCase
 
         mkdir($tempPath);
 
+        $locale = setlocale(LC_CTYPE, 0);
+        setlocale(LC_CTYPE, 'C');
+
         try {
             $engine = new Node($this->nodePath, $tempPath);
 
             $this->assertEquals('Hello, world!', $engine->run("console.log('Hello, world!')"));
         } finally {
+            setlocale(LC_CTYPE, $locale);
             rmdir($tempPath);
         }
     }
@@ -54,6 +58,7 @@ class NodeTest extends TestCase
             'single quote' => ["ssr'temp"],
             'shell expansion' => ['ssr $HOME `whoami` $(whoami)'],
             'shell operators' => ['ssr; echo unexpected & (temp)'],
+            'non-ASCII characters' => ['ssr-é'],
         ];
     }
 

@@ -27,10 +27,15 @@ class Node implements Engine
 
         file_put_contents($tempFilePath, $script);
 
+        // POSIX quoting must preserve non-ASCII paths even in the C locale.
+        $tempFileArgument = DIRECTORY_SEPARATOR === '\\'
+            ? escapeshellarg($tempFilePath)
+            : "'".str_replace("'", "'\\''", $tempFilePath)."'";
+
+        // Keep the Node command intact because it may include flags.
+        $command = $this->nodePath.' '.$tempFileArgument;
+
         // Version 4.2 introduced fromShellCommandline
-        // The node path is left as is, since it may carry arguments, but the file path is quoted
-        // so that a temp directory with spaces in it still reaches node as one argument.
-        $command = $this->nodePath.' '.escapeshellarg($tempFilePath);
         if (method_exists(Process::class, 'fromShellCommandline')) {
             $process = Process::fromShellCommandline($command);
         } else {
